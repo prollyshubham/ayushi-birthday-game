@@ -53,6 +53,7 @@ function netLost() {
   const wasGuest = NET.role === 'guest';
   NET.connected = false; NET.onStatus('lost');
   if (wasGuest) netLeave();
+  else NET.conn = null; // host: let the partner rejoin with the same code
   else if (G && G.players.p2) { /* host keeps playing solo */ }
 }
 
@@ -69,7 +70,7 @@ async function netHost() {
   const start = () => {
     NET.peer = new Peer(PEER_PREFIX + NET.code, peerOptions());
     NET.peer.on('open', () => NET.onStatus('waiting'));
-    NET.peer.on('connection', c => { if (NET.conn) { c.close(); return; } netSetupConn(c); });
+    NET.peer.on('connection', c => { if (NET.conn && NET.conn.open) { c.close(); return; } netSetupConn(c); });
     NET.peer.on('error', err => {
       if (err.type === 'unavailable-id') { NET.peer.destroy(); NET.code = netCode(); start(); }
       else NET.onStatus('error', err.message || String(err.type));
