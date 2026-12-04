@@ -90,7 +90,7 @@ async function netJoin(code) {
   }
   await loadPeerJS();
   NET.peer = new Peer(peerOptions());
-  NET.peer.on('open', () => netSetupConn(NET.peer.connect(PEER_PREFIX + NET.code, { reliable: true })));
+  NET.peer.on('open', () => netSetupConn(NET.peer.connect(PEER_PREFIX + NET.code, { reliable: true, serialization: 'json' })));
   NET.peer.on('error', err => NET.onStatus('error', err.type === 'peer-unavailable' ? 'No game with that code. Check the code with the host.' : (err.message || String(err.type))));
   setTimeout(() => { if (NET.role === 'guest' && !NET.connected) NET.onStatus('error', 'Could not connect. Try again, or try a different Wi-Fi or mobile data.'); }, 15000);
 }
@@ -104,7 +104,10 @@ function netLeave() {
 
 function netSend(msg) {
   if (NET.chan) { NET.chan.postMessage(msg); return; }
-  if (NET.conn && NET.connected) { try { NET.conn.send(msg); } catch (e) {} }
+  if (NET.conn && NET.connected) {
+    try { NET.conn.send(msg); }
+    catch (e) { console.error('co-op send failed', e); if (!NET.warned) { NET.warned = true; if (typeof toast === 'function') toast('Connection problem: ' + e.message, 'mail'); } }
+  }
 }
 
 // host → guest: state snapshots
