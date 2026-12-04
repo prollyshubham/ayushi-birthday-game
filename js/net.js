@@ -53,8 +53,7 @@ function netLost() {
   const wasGuest = NET.role === 'guest';
   NET.connected = false; NET.onStatus('lost');
   if (wasGuest) netLeave();
-  else NET.conn = null; // host: let the partner rejoin with the same code
-  else if (G && G.players.p2) { /* host keeps playing solo */ }
+  else NET.conn = null; // host keeps playing solo; the partner can rejoin with the same code
 }
 
 async function netHost() {
